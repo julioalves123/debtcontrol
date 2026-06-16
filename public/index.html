@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DebtControl - Controle de Empréstimos</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- TELA DE LOGIN -->
+    <div id="screen-login" class="screen active">
+        <div class="auth-container">
+            <div class="auth-card">
+                <div class="auth-logo">
+                    <i class="fas fa-hand-holding-usd"></i>
+                    <h1>DebtControl</h1>
+                    <p>Controle seus empréstimos</p>
+                </div>
+                <form id="form-login">
+                    <div class="form-group">
+                        <label><i class="fas fa-user"></i> Usuário</label>
+                        <input type="text" id="login-username" placeholder="seu.usuario" required>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-lock"></i> Senha</label>
+                        <div class="input-password">
+                            <input type="password" id="login-password" placeholder="••••••••" required>
+                            <button type="button" class="toggle-pass" onclick="togglePassword('login-password')">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-full">
+                        <i class="fas fa-sign-in-alt"></i> Entrar
+                    </button>
+                    <p class="auth-link">
+                        Não tem conta? <a href="#" onclick="showScreen('screen-register')">Cadastre-se</a>
+                    </p>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- TELA DE CADASTRO -->
+    <div id="screen-register" class="screen">
+        <div class="auth-container">
+            <div class="auth-card">
+                <div class="auth-logo">
+                    <i class="fas fa-user-plus"></i>
+                    <h1>Criar Conta</h1>
+                    <p>Junte-se ao DebtControl</p>
+                </div>
+                <form id="form-register">
+                    <div class="form-group">
+                        <label><i class="fas fa-id-card"></i> Nome Completo</label>
+                        <input type="text" id="reg-name" placeholder="João Silva" required>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-user"></i> Nome de Usuário</label>
+                        <input type="text" id="reg-username" placeholder="joao.2025" required>
+                        <small>Apenas letras, números e ponto. Ex: joao.2025</small>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-envelope"></i> E-mail</label>
+                        <input type="email" id="reg-email" placeholder="joao@email.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-lock"></i> Senha</label>
+                        <div class="input-password">
+                            <input type="password" id="reg-password" placeholder="••••••••" required minlength="6">
+                            <button type="button" class="toggle-pass" onclick="togglePassword('reg-password')">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        <small>Mínimo 6 caracteres</small>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-lock"></i> Confirmar Senha</label>
+                        <div class="input-password">
+                            <input type="password" id="reg-confirm" placeholder="••••••••" required>
+                            <button type="button" class="toggle-pass" onclick="togglePassword('reg-confirm')">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-success btn-full">
+                        <i class="fas fa-check"></i> Criar Conta
+                    </button>
+                    <p class="auth-link">
+                        Já tem conta? <a href="#" onclick="showScreen('screen-login')">Fazer login</a>
+                    </p>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- TELA PRINCIPAL (DASHBOARD) -->
+    <div id="screen-dashboard" class="screen">
+        <!-- NAVBAR -->
+        <nav class="navbar">
+            <div class="nav-brand">
+                <i class="fas fa-hand-holding-usd"></i>
+                <span>DebtControl</span>
+            </div>
+            <div class="nav-user">
+                <div class="nav-notifications" onclick="showScreen('screen-notifications')">
+                    <i class="fas fa-bell"></i>
+                    <span id="notif-badge" class="badge hidden">0</span>
+                </div>
+                <div class="nav-avatar" id="nav-avatar">J</div>
+                <div class="nav-dropdown">
+                    <span id="nav-username">usuário</span>
+                    <button onclick="logout()" class="btn-logout">
+                        <i class="fas fa-sign-out-alt"></i> Sair
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- CONTEÚDO -->
+        <div class="dashboard-container">
+            <!-- RESUMO -->
+            <div class="summary-cards">
+                <div class="summary-card card-danger">
+                    <div class="summary-icon"><i class="fas fa-arrow-up"></i></div>
+                    <div class="summary-info">
+                        <span>Você deve</span>
+                        <strong id="total-debit">R$ 0,00</strong>
+                    </div>
+                </div>
+                <div class="summary-card card-success">
+                    <div class="summary-icon"><i class="fas fa-arrow-down"></i></div>
+                    <div class="summary-info">
+                        <span>Te devem</span>
+                        <strong id="total-credit">R$ 0,00</strong>
+                    </div>
+                </div>
+                <div class="summary-card card-info">
+                    <div class="summary-icon"><i class="fas fa-balance-scale"></i></div>
+                    <div class="summary-info">
+                        <span>Saldo Líquido</span>
+                        <strong id="total-balance">R$ 0,00</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ABAS -->
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('tab-overview')">
+                    <i class="fas fa-chart-pie"></i> Visão Geral
+                </button>
+                <button class="tab" onclick="switchTab('tab-expenses')">
+                    <i class="fas fa-receipt"></i> Despesas
+                </button>
+                <button class="tab" onclick="switchTab('tab-payments')">
+                    <i class="fas fa-money-bill-wave"></i> Pagamentos
+                </button>
+                <button class="tab" onclick="switchTab('tab-history')">
+                    <i class="fas fa-history"></i> Histórico
+                </button>
+            </div>
+
+            <!-- ABA: VISÃO GERAL -->
+            <div id="tab-overview" class="tab-content active">
+                <div class="section-header">
+                    <h2>Relações Financeiras</h2>
+                    <button class="btn btn-primary" onclick="openModalDespesa()">
+                        <i class="fas fa-plus"></i> Nova Despesa
+                    </button>
+                </div>
+                <div id="relations-list" class="relations-container"></div>
+            </div>
+
+            <!-- ABA: DESPESAS -->
+            <div id="tab-expenses" class="tab-content">
+                <div class="section-header">
+                    <h2>Despesas Lançadas</h2>
+                    <button class="btn btn-primary" onclick="openModalDespesa()">
+                        <i class="fas fa-plus"></i> Nova Despesa
+                    </button>
+                </div>
+                <div class="filters">
+                    <select id="filter-expense-status">
+                        <option value="all">Todos os status</option>
+                        <option value="pending">Pendente confirmação</option>
+                        <option value="confirmed">Confirmadas</option>
+                        <option value="paid">Quitadas</option>
+                        <option value="partial">Parcialmente pagas</option>
+                    </select>
+                    <select id="filter-expense-type">
+                        <option value="all">Enviadas e recebidas</option>
+                        <option value="sent">Eu lancei</option>
+                        <option value="received">Lançaram para mim</option>
+                    </select>
+                </div>
+                <div id="expenses-list" class="list-container"></div>
+            </div>
+
+            <!-- ABA: PAGAMENTOS -->
+            <div id="tab-payments" class="tab-content">
+                <div class="section-header">
+                    <h2>Pagamentos</h2>
+                    <button class="btn btn-success" onclick="openModalPagamento()">
+                        <i class="fas fa-plus"></i> Registrar Pagamento
+                    </button>
+                </div>
+                <div id="payments-list" class="list-container"></div>
+            </div>
+
+            <!-- ABA: HISTÓRICO -->
+            <div id="tab-history" class="tab-content">
+                <div class="section-header">
+                    <h2>Histórico Completo</h2>
+                    <div class="history-filters">
+                        <input type="text" id="history-search" placeholder="Buscar..." oninput="renderHistory()">
+                        <input type="month" id="history-month" onchange="renderHistory()">
+                    </div>
+                </div>
+                <div id="history-list" class="list-container"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TELA DE NOTIFICAÇÕES -->
+    <div id="screen-notifications" class="screen">
+        <nav class="navbar">
+            <button class="btn-back" onclick="showScreen('screen-dashboard')">
+                <i class="fas fa-arrow-left"></i> Voltar
+            </button>
+            <div class="nav-brand">
+                <i class="fas fa-bell"></i>
+                <span>Notificações</span>
+            </div>
+            <div></div>
+        </nav>
+        <div class="dashboard-container">
+            <div id="notifications-list" class="list-container"></div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAIS ==================== -->
+
+    <!-- MODAL: NOVA DESPESA -->
+    <div id="modal-despesa" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3><i class="fas fa-receipt"></i> Lançar Despesa</h3>
+                <button onclick="closeModal('modal-despesa')" class="modal-close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="form-despesa">
+                    <div class="form-group">
+                        <label><i class="fas fa-user"></i> Para quem (usuário devedor)</label>
+                        <input type="text" id="despesa-user" placeholder="nome.usuario" required>
+                        <small id="user-check-msg"></small>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-tag"></i> Descrição</label>
+                        <input type="text" id="despesa-desc" placeholder="Ex: Sanduíche, Almoço, Uber..." required>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-dollar-sign"></i> Valor (R$)</label>
+                        <input type="number" id="despesa-valor" placeholder="0,00" min="0.01" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-tag"></i> Categoria</label>
+                        <select id="despesa-categoria">
+                            <option value="Alimentação">🍔 Alimentação</option>
+                            <option value="Transporte">🚗 Transporte</option>
+                            <option value="Lazer">🎮 Lazer</option>
+                            <option value="Saúde">💊 Saúde</option>
+                            <option value="Compras">🛍️ Compras</option>
+                            <option value="Moradia">🏠 Moradia</option>
+                            <option value="Viagem">✈️ Viagem</option>
+                            <option value="Outro">📦 Outro</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-sticky-note"></i> Observação (opcional)</label>
+                        <textarea id="despesa-obs" placeholder="Detalhes adicionais..." rows="3"></textarea>
+                    </div>
+                    <div class="form-info">
+                        <i class="fas fa-info-circle"></i>
+                        O usuário devedor precisará confirmar com a senha dele.
+                    </div>
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-secondary" onclick="closeModal('modal-despesa')">
+                            Cancelar
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-paper-plane"></i> Lançar Despesa
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: CONFIRMAR DESPESA (devedor confirma) -->
+    <div id="modal-confirmar-despesa" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3><i class="fas fa-check-circle"></i> Confirmar Despesa</h3>
+                <button onclick="closeModal('modal-confirmar-despesa')" class="modal-close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div id="confirm-expense-details" class="confirm-details"></div>
+                <div class="form-group">
+                    <label><i class="fas fa-lock"></i> Sua senha para confirmar</label>
+                    <div class="input-password">
+                        <input type="password" id="confirm-expense-password" placeholder="••••••••">
+                        <button type="button" class="toggle-pass" onclick="togglePassword('confirm-expense-password')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button class="btn btn-danger" onclick="rejectExpense()">
+                        <i class="fas fa-times"></i> Rejeitar
+                    </button>
+                    <button class="btn btn-success" onclick="confirmExpense()">
+                        <i class="fas fa-check"></i> Confirmar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: REGISTRAR PAGAMENTO -->
+    <div id="modal-pagamento" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3><i class="fas fa-money-bill-wave"></i> Registrar Pagamento</h3>
+                <button onclick="closeModal('modal-pagamento')" class="modal-close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="form-pagamento">
+                    <div class="form-group">
+                        <label><i class="fas fa-user"></i> Usuário credor (quem vai receber)</label>
+                        <input type="text" id="pag-credor" placeholder="nome.usuario" required>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-link"></i> Vincular a uma despesa específica (opcional)</label>
+                        <select id="pag-despesa-vinculada">
+                            <option value="">Pagamento geral / múltiplas despesas</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-dollar-sign"></i> Valor pago (R$)</label>
+                        <input type="number" id="pag-valor" placeholder="0,00" min="0.01" step="0.01" required>
+                        <small id="pag-valor-info"></small>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-credit-card"></i> Forma de Pagamento</label>
+                        <select id="pag-forma">
+                            <option value="Pix">💸 Pix</option>
+                            <option value="Dinheiro">💵 Dinheiro</option>
+                            <option value="Transferência">🏦 Transferência</option>
+                            <option value="Cartão de Débito">💳 Cartão de Débito</option>
+                            <option value="Outro">📦 Outro</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-sticky-note"></i> Observação (opcional)</label>
+                        <textarea id="pag-obs" placeholder="Detalhes do pagamento..." rows="2"></textarea>
+                    </div>
+                    <div class="form-info warning">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        O credor precisará confirmar o recebimento.
+                    </div>
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-secondary" onclick="closeModal('modal-pagamento')">
+                            Cancelar
+                        </button>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-check"></i> Registrar Pagamento
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: CONFIRMAR RECEBIMENTO (credor confirma) -->
+    <div id="modal-confirmar-pagamento" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3><i class="fas fa-check-circle"></i> Confirmar Recebimento</h3>
+                <button onclick="closeModal('modal-confirmar-pagamento')" class="modal-close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div id="confirm-payment-details" class="confirm-details"></div>
+                <div class="form-group">
+                    <label><i class="fas fa-lock"></i> Sua senha para confirmar</label>
+                    <div class="input-password">
+                        <input type="password" id="confirm-payment-password" placeholder="••••••••">
+                        <button type="button" class="toggle-pass" onclick="togglePassword('confirm-payment-password')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button class="btn btn-danger" onclick="rejectPayment()">
+                        <i class="fas fa-times"></i> Contestar
+                    </button>
+                    <button class="btn btn-success" onclick="confirmPayment()">
+                        <i class="fas fa-check"></i> Confirmar Recebimento
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: DETALHES DA DESPESA -->
+    <div id="modal-detalhes" class="modal-overlay">
+        <div class="modal modal-large">
+            <div class="modal-header">
+                <h3><i class="fas fa-info-circle"></i> Detalhes</h3>
+                <button onclick="closeModal('modal-detalhes')" class="modal-close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="modal-detalhes-body"></div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATIONS -->
+    <div id="toast-container"></div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/app.js"></script>
+</body>
+</html>
